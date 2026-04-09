@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>AI Assignment Drafting Assistant</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+        }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f7fafc;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .app-card {
+            max-width: 950px;
+            width: 100%;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+            border: 1px solid #e2e8f0;
+            overflow: hidden;
+        }
+        .header {
+            padding: 28px 32px 16px 32px;
+            border-bottom: 1px solid #edf2f7;
+        }
+        h1 {
+            font-size: 2.1rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            color: #0b2b4a;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .subhead {
+            color: #4a627a;
+            margin-top: 6px;
+            font-size: 1rem;
+        }
+        .main-panel {
+            padding: 28px 32px;
+        }
+        .input-section label {
+            font-weight: 500;
+            color: #1e3a5f;
+            display: block;
+            margin-bottom: 8px;
+        }
+        #topicInput {
+            width: 100%;
+            padding: 16px 18px;
+            font-size: 1rem;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 24px;
+            background: white;
+            transition: 0.2s;
+            margin-bottom: 16px;
+            resize: vertical;
+        }
+        #topicInput:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+        }
+        .style-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 16px 0 24px;
+        }
+        .style-btn {
+            background: #f1f5f9;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #1e293b;
+            cursor: pointer;
+            transition: all 0.15s;
+            border: 1px solid transparent;
+        }
+        .style-btn.active {
+            background: #0f172a;
+            color: white;
+            box-shadow: 0 4px 8px rgba(15, 23, 42, 0.1);
+        }
+        .action-row {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-bottom: 28px;
+        }
+        .primary-btn {
+            background: #0f172a;
+            color: white;
+            border: none;
+            padding: 16px 28px;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: background 0.15s;
+            box-shadow: 0 6px 14px rgba(15, 23, 42, 0.15);
+            flex: 2 1 200px;
+            border: 1px solid #0f172a;
+        }
+        .primary-btn:hover {
+            background: #1e293b;
+        }
+        .secondary-btn {
+            background: white;
+            color: #0f172a;
+            border: 1.5px solid #94a3b8;
+            padding: 16px 28px;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: background 0.15s;
+            flex: 1 1 140px;
+        }
+        .secondary-btn:hover {
+            background: #f8fafc;
+        }
+        .result-card {
+            background: #f9fcff;
+            border-radius: 28px;
+            padding: 26px;
+            margin-top: 8px;
+            border: 1px solid #dde7f0;
+        }
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+        .result-title {
+            font-weight: 600;
+            color: #0b2b4a;
+        }
+        #draftOutput {
+            background: white;
+            padding: 24px;
+            border-radius: 22px;
+            font-size: 1rem;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            word-break: break-word;
+            border: 1px solid #e2e8f0;
+            max-height: 400px;
+            overflow-y: auto;
+            color: #1e293b;
+        }
+        .loading {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #334155;
+            padding: 8px 0;
+        }
+        .error-message {
+            color: #b91c1c;
+            background: #fee2e2;
+            padding: 14px 18px;
+            border-radius: 20px;
+            margin-top: 12px;
+            font-weight: 500;
+        }
+        .footer-note {
+            margin-top: 16px;
+            font-size: 0.8rem;
+            color: #64748b;
+            text-align: right;
+        }
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        /* mobile fine-tune */
+        @media (max-width: 500px) {
+            .app-card { border-radius: 24px; }
+            .header, .main-panel { padding: 20px 18px; }
+            h1 { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="app-card">
+    <div class="header">
+        <h1>✍️ DraftMate AI</h1>
+        <div class="subhead">Your assignment drafting assistant — generate, polish, and refine</div>
+    </div>
+    <div class="main-panel">
+        <!-- Topic input -->
+        <div class="input-section">
+            <label for="topicInput">📌 Assignment topic / prompt</label>
+            <textarea id="topicInput" rows="2" placeholder="e.g., Explain the impact of the Industrial Revolution on modern society..."></textarea>
+        </div>
+
+        <!-- Style selector -->
+        <div class="style-group">
+            <button class="style-btn active" data-style="academic">🎓 Academic</button>
+            <button class="style-btn" data-style="concise">📝 Concise</button>
+            <button class="style-btn" data-style="elaborated">📚 Elaborated</button>
+            <button class="style-btn" data-style="creative">✨ Creative</button>
+        </div>
+
+        <!-- Action buttons -->
+        <div class="action-row">
+            <button class="primary-btn" id="generateBtn">⚡ Generate Draft</button>
+            <button class="secondary-btn" id="polishBtn">✨ Polish / Improve</button>
+        </div>
+
+        <!-- Output area -->
+        <div class="result-card">
+            <div class="result-header">
+                <span class="result-title">📄 Your draft</span>
+                <span style="font-size:0.9rem; color:#4b6589;" id="wordCount">0 words</span>
+            </div>
+            <div id="draftOutput">Your generated assignment text will appear here...</div>
+            <div id="loadingIndicator" style="display: none;" class="loading">⏳ AI is drafting...</div>
+            <div id="errorBox" class="error-message" style="display: none;"></div>
+        </div>
+        <div class="footer-note">
+            <span>🔒 API key embedded for demo (do not expose in production)</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function(){
+        "use strict";
+
+        // ---------- CONFIGURATION ----------
+        // ⚠️ SECURITY NOTE: This key is exposed in the browser. 
+        // For real projects, use a backend proxy. For this demo it's fine.
+        const API_KEY = "AIzaSyALrdpAjFZgZ8zwE5hmngRsR1Q_LHMlpcY";
+        const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${API_KEY}`;
+
+        // DOM elements
+        const topicInput = document.getElementById('topicInput');
+        const generateBtn = document.getElementById('generateBtn');
+        const polishBtn = document.getElementById('polishBtn');
+        const draftOutput = document.getElementById('draftOutput');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const errorBox = document.getElementById('errorBox');
+        const wordCountSpan = document.getElementById('wordCount');
+        const styleBtns = document.querySelectorAll('.style-btn');
+
+        // State
+        let currentStyle = 'academic';        // default
+        let lastGeneratedText = '';            // store for polish
+
+        // ---------- Helper: update word count ----------
+        function updateWordCount(text) {
+            const words = text.trim().split(/\s+/).filter(w => w.length > 0);
+            wordCountSpan.textContent = words.length + (words.length === 1 ? ' word' : ' words');
+        }
+
+        // ---------- Display error ----------
+        function showError(msg) {
+            errorBox.textContent = `❌ ${msg}`;
+            errorBox.style.display = 'block';
+        }
+
+        function hideError() {
+            errorBox.style.display = 'none';
+        }
+
+        // ---------- Set loading state ----------
+        function setLoading(isLoading) {
+            loadingIndicator.style.display = isLoading ? 'flex' : 'none';
+            generateBtn.disabled = isLoading;
+            polishBtn.disabled = isLoading;
+        }
+
+        // ---------- Style button logic ----------
+        styleBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                styleBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentStyle = btn.dataset.style;
+            });
+        });
+
+        // ---------- Build system prompt based on style ----------
+        function getStyleInstruction() {
+            switch(currentStyle) {
+                case 'academic':
+                    return "Use formal, academic tone. Structure with clear introduction, body paragraphs, and conclusion. Cite conceptual references where appropriate.";
+                case 'concise':
+                    return "Be concise and to the point. Use short paragraphs and bullet-like clarity without actual markdown bullets. Keep it under 250 words if possible.";
+                case 'elaborated':
+                    return "Provide a thorough, detailed explanation with examples and nuanced discussion. Aim for 400+ words. Elaborate on key concepts.";
+                case 'creative':
+                    return "Adopt an engaging, narrative style. Use vivid language while maintaining factual accuracy. Make it interesting to read.";
+                default:
+                    return "Academic tone.";
+            }
+        }
+
+        // ---------- Call Gemini API ----------
+        async function callGemini(promptText, isPolish = false) {
+            const fullPrompt = isPolish 
+                ? `You are an expert academic editor. Polish and improve the following text. Fix grammar, improve flow, enhance clarity, and keep the same core content. Return ONLY the polished text, no extra commentary.\n\nTEXT TO POLISH:\n${promptText}`
+                : `You are an expert academic writing assistant. Write a well-structured assignment draft based on the following topic. ${getStyleInstruction()}\n\nTopic: ${promptText}\n\nProvide a complete, ready-to-use draft. Do not include meta-commentary like "Here is a draft". Just the draft text.`;
+
+            const requestBody = {
+                contents: [{
+                    parts: [{ text: fullPrompt }]
+                }],
+                generationConfig: {
+                    temperature: 0.7,
+                    maxOutputTokens: 1500,
+                    topP: 0.95,
+                }
+            };
+
+            const response = await fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(requestBody)
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => ({}));
+                throw new Error(errorData.error?.message || `API error: ${response.status}`);
+            }
+
+            const data = await response.json();
+            const generatedText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!generatedText) throw new Error('No text returned from AI.');
+            return generatedText.trim();
+        }
+
+        // ---------- Generate new draft ----------
+        async function handleGenerate() {
+            const topic = topicInput.value.trim();
+            if (!topic) {
+                showError('Please enter an assignment topic.');
+                return;
+            }
+            hideError();
+            setLoading(true);
+            draftOutput.textContent = '';
+
+            try {
+                const draft = await callGemini(topic, false);
+                lastGeneratedText = draft;
+                draftOutput.textContent = draft;
+                updateWordCount(draft);
+            } catch (err) {
+                showError(err.message || 'Failed to generate. Check console or API key.');
+                console.error(err);
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        // ---------- Polish existing text ----------
+        async function handlePolish() {
+            const currentText = draftOutput.textContent;
+            if (!currentText || currentText === 'Your generated assignment text will appear here...') {
+                // If no draft, try to use the topic input as fallback? Better to warn.
+                showError('No draft to polish. Generate one first.');
+                return;
+            }
+            hideError();
+            setLoading(true);
+            try {
+                const polished = await callGemini(currentText, true);
+                lastGeneratedText = polished;
+                draftOutput.textContent = polished;
+                updateWordCount(polished);
+            } catch (err) {
+                showError(err.message || 'Polish failed.');
+                console.error(err);
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        // ---------- Initialize word count on page load ----------
+        function initDisplay() {
+            const initial = draftOutput.textContent;
+            updateWordCount(initial);
+        }
+
+        // ---------- Attach event listeners ----------
+        generateBtn.addEventListener('click', handleGenerate);
+        polishBtn.addEventListener('click', handlePolish);
+
+        // Optional: if you want to clear error when typing
+        topicInput.addEventListener('input', hideError);
+
+        initDisplay();
+    })();
+</script>
+</body>
+</html>
